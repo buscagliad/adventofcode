@@ -2,57 +2,6 @@
 #  Day 03 - Squares
 #
 
-class roygbv:
-    def __init__(self):
-        self.debug = False
-        self.path = "roygbv"
-        self.current = 'r'
-
-        self.pval = {}
-        self.pval['r'] = 0
-        self.pval['o'] = 1
-        self.pval['y'] = 2
-        self.pval['g'] = 3
-        self.pval['b'] = 4
-        self.pval['v'] = 5
-        self.lastv = 0
-        self.lastc = 'r'
-    def valid(self, n):
-        return n in "roygbv"
-    def next(self, n):
-        cur = self.pval[n]
-        sqrs = cur - self.lastv
-        if sqrs <= 0: sqrs += 6
-        self.lastv = cur
-
-        if self.debug: print("From ", self.lastc, " To ", n, " == ", sqrs)
-        self.lastc = n
-        return sqrs
-
-def compath(text, pgm):
-    path = roygbv()
-    num = 0
-    for a in pgm:
-        v = path.next(a)
-        num += v
-        #print(a, v, num)
-    print(text, " : ", num)
-
-def maxsort (instr):
-    """ Function doc """
-    outstr = ""
-    while len(outstr) < len(instr):
-        for ltr in "rvbgyo":
-            for a in instr:
-                if a == ltr:
-                    outstr += a
-    return outstr
-        
-def part2(instr):
-    ntest = maxsort(instr)
-    compath("Part 2", ntest)
-    
-
 def printmat(mat, fsz):
     print("Forest is ", fsz, " x ", fsz)
     for i in range(fsz):
