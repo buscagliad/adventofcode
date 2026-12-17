@@ -167,20 +167,27 @@ class shovel:
             else: cfalse += 1
         return ctrue, cfalse
     def list(self):
-        for ix, [tfx, typx, srcname, ax, bx, cx] in enumerate(self.cmd):
+        for ix, [tfx, typx, sx, ax, bx, cx] in enumerate(self.cmd):
             if tfx: continue
-            #scmd=sorted(self.cmd, key=lambda x: x[2])
-            print("************** ", srcname, " *****************")
-            for isx in range(ix+1, len(self.cmd)):
-                tf, typ, var, a, b, c = self.cmd[isx]
-                if tf: continue
-                if typ == "between":
-                    if var == srcname:
-                        print("SRC: ", srcname, self.cmd[isx])
-                    if a == srcname:
-                        print("A: ", srcname, self.cmd[isx])
-                    if b == srcname:
-                        print("B: ", srcname, self.cmd[isx])
+            for srcname in [sx, ax, bx]:
+                #scmd=sorted(self.cmd, key=lambda x: x[2])
+                heading = True
+                for isx in range(ix+1, len(self.cmd)):
+                    tf, typ, var, a, b, c = self.cmd[isx]
+                    if tf: continue
+                    if typ == "between":
+                        t = None
+                        if var == srcname:
+                            t = "SRC: "
+                        if a == srcname:
+                            t = "A: "
+                        if b == srcname:
+                            t = "B: "
+                        if t:    
+                            if heading:
+                                print("************** ", srcname, " *****************")
+                                heading = False
+                            print(t, srcname, self.cmd[isx])
                     
     def stats(self):
         btw = [0, 0, 0, 0]

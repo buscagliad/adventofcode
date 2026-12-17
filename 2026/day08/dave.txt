@@ -1,0 +1,8 @@
+Part 1:  dceacbed
+pwdpos class constructor  I:  41624  delta:  290   const:  -571
+Step when (desired) 100000000000060  index would occur:  14142135
+nix:  14142136  position at nix-1 step:  99999998249609
+               position at nix step:  100000012391745
+   end of desired password distance to end of step pwd length:  12391677
+               delta from start:  1750451
+               delta from end:  12391685
