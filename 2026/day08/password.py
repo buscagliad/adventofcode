@@ -1,3 +1,4 @@
+import math
 
 Seed = "jshtfdmc"
 Password_start = 1345
@@ -9,25 +10,33 @@ Password_length = 8
 p1test="dceacbed"
 #Part 1 Test Answer = "dceacbed"
 p2test="edebcaac"
+p2testrev="caacbede"
 #Part 2 Test Answer = "edebcaac"
 
-
+# compute the nth triange number
 def trinum(n):
     return n * (n + 1) // 2
-    
-def stepStartIndex(s):
-    if (s <= 0) : return 0
-    return Password_length + s * (s + 1) // 2 - 1
-    
+
+# length of password at step n
 def plen(n):
     return len(Seed) + n * (n + 1) // 2
 
+# return the reverse string from step n
+# at step n, the we want to reverse the
+# string starting at n-1 (would be at n
+# if we starting indexing at 0 - i.e.
+# index n-1 is the nth character)
+# and going for n characters, so we are
+# wanting the reverse of s[n-1..2n-2] -
+# which is exactly n characters.
+#
 def strrev(s, n):
-    rs = ""
-    for i in range(2*n-2, n-2, -1):
-        #print(n, i)
-        rs += s[i]
-    return rs
+	return s[n-1:2*n-1][::-1]
+    # rs = ""
+    # for i in range(2*n-2, n-2, -1):
+        # #print(n, i)
+        # rs += s[i]
+    # return rs
 
 #Part 1:  jcmdfshfthmdftjc
 #
@@ -98,19 +107,21 @@ def locate(s, k, m):
     step = 0
     i = 0
     print("locate:  len(s): ", len(s), "  k", k, "  m", m)
+    revk = ""
+    for i in range(len(k)-1, -1, -1): revk += k[i]
     for i in range(len(s)):
         a = s[i:i+len(k)]
-        if a == k:
+        if a == k or a == revk:
             step = getStep(i)
             #
             # compute delta index - which is the offset of index i from length at step s
             #
             di = plen(step)-i
-            print(m, "locate:: key=", k, "  index: ", i, "  stepA: ", i - last, "  getStep: ", step, "  di: ", di)
+            print(m, "locate:: key=", a, "  index: ", i, "  stepA: ", i - last, "  getStep: ", step, "  di: ", di)
             last = i
             m -= 1
         if di <= 0 and step > 200: 
-            print(m, "XX locate:: key=", k, "  index: ", i, "  stepA: ", i - last, "  getStep: ", step, "  di: ", di)
+            print(m, "XX locate:: key=", a, "  index: ", i, "  stepA: ", i - last, "  getStep: ", step, "  di: ", di)
             return
     print(i, len(s))
 
@@ -142,9 +153,28 @@ def createpwd(s, steps, debug=False):
         if (debug): print(step, pwd, len(pwd), plen(step))
     return pwd
 
+def howmanysteps(p):
+	n = len(p)
+	j = (int( math.sqrt(8*n+1) ) - 1 ) // 2
+	return j
+
+def validatepwd(p):
+	val = True
+	for s in range(1, howmanysteps(p)):
+		t = trinum(s)+len(Seed)-s
+		pfor = p[s-1:2*s-1]
+		prev = p[t:t+s][::-1]
+		if  pfor != prev:
+			print("Step ", s, " Left: ", pfor, "  Added: ", p[t:t+s], "  rev: ", prev)
+			val = False
+	return val
+
 pwd = Seed
 pwd = createpwd(Seed, 10000)
-#exit(10)
+#print(pwd[0:50])
+#validatepwd(pwd)
+
+print("Created password string: length = ", len(pwd), "  Valid: ", validatepwd(pwd))
 
 # step = 4700
 # index = trinum(step)+7
@@ -187,64 +217,29 @@ pwd_dist_end = ix.pos(nix) - desix - Password_length
 print("   end of desired password distance to end of step pwd length: ", pwd_dist_end)
 print("               delta from start: ", desix - ix.pos(nix-1))
 print("               delta from end: ", ix.pos(nix)-desix)
+
+#for i in range(nix+pwd_dist_end+Password_length, nix+pwd_dist_end, -1):
+for i in range(nix+pwd_dist_end, nix+pwd_dist_end-Password_length, -1):
+	print("pwd[",i,"]=",pwd[i])
+print()
+
+#locate(pwd, p2testrev, 10000)
+
+def locaterev(p, k):
+	lasti = 0
+	revk = k[::-1]
+	for i in range(len(p)-len(k), 0, -1):
+		ss = p[i:i+len(k)]
+		if ss == k:
+			print(lasti - i, i, k, p[i:i+len(k)])
+			lasti = i
+		if ss == revk:
+			print(lasti - i, i, k, p[i:i+len(k)])
+			lasti = i
+			
+
+#locaterev(pwd, p2testrev)
+
 exit(1)
+#Part 2 Test Answer = "edebcaac"
 
-rever = False
-printit = True
-while desix > 14140000:
-    nix -= 1
-    if pwd_dist_end < nix:
-        pwd_dist_end = nix - pwd_dist_end
-        rever =  not rever
-        printit = True
-    else:
-        pwd_dist_end -= nix
-    desix -= pwd_dist_end
-    if printit:
-        print("step: ", nix, "  pos: ", desix, "  end: ", pwd_dist_end, " reverse: ", rever)
-    printit = False
-
-#
-# PWD will be 
-#
-
-sindex = fpos + Password_start - 1
-#
-# which step will we use from the 'created' password
-# to syphon of the correct password?
-# Lets do start + 5 (to be safe?)
-# 
-newstep = Password_start + 5
-newindex = sindex - trinum(nix-1) + trinum(newstep)
-
-anotherpwd = pwd[newindex:newindex+Password_length]
-#locate(pwd, anotherpwd, 400)
-#anotherpwd = "edebcaac"
-#locate(pwd, p1test, 10) #p2test, 20)
-print("desired index: ", "newindex: ", newindex, "  T(nix-1):", trinum(nix-1), 
-    " newstep: ", newstep, "  T(newstep): ", trinum(newstep), "  password: ", anotherpwd)
-success, index, delta = repeat(pwd, anotherpwd)
-
-def pwdall(p, i, s1, s2):
-    while(s1 < s2):
-        print("Step: ", s1, "  index: ", i, "   pwd: ", pwd[i:i+Password_length])
-        s1 += 1
-        i += s1 + 1
-
-#pwdall(pwd, index+Password_start, delta, 1360)
-#
-# the index relative to the nix position (the one just
-# before INDEX = 10^14 + Password_start
-#
-# We need to search for INDEX = nix
-#
-# print(fpos+Password_start, ix.pos(nix-1), fpos+Password_start - ix.pos(nix-1))
-
-# fail: newindex:  1751164 jhsfdmcjtshmcjtf
-# fail: newindex:  2663089 dmhdmcjhsfdmcjtf
-# fail: Step:  1359   index:  923766    pwd:  jmhtfshmcjtfdmht
-
-for n in range(1350, 1360):
-    i = stepStartIndex(n) + Password_start
-    if pwd[i:i+8] != anotherpwd:
-        print("Step: ", n, "Index: ", i, "  Password: ", pwd[i:i+Password_length])
