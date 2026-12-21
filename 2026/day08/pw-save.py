@@ -59,3 +59,94 @@ for n in range(1350, 1360):
     if pwd[i:i+8] != anotherpwd:
         print("Step: ", n, "Index: ", i, "  Password: ", pwd[i:i+Password_length])
 
+def locaterev(p, k):
+	lasti = 0
+	revk = k[::-1]
+	for i in range(len(p)-len(k), 0, -1):
+		ss = p[i:i+len(k)]
+		if ss == k:
+			print(lasti - i, i, k, p[i:i+len(k)])
+			lasti = i
+		if ss == revk:
+			print(lasti - i, i, k, p[i:i+len(k)])
+			lasti = i
+
+class pwdpos():
+    def __init__(self, I, delta):
+        self.start_index = I
+        self.step = delta
+        self.constant = I - delta * (delta + 1)//2
+        print("pwdpos class constructor  I: ", self.start_index, " delta: ", self.step, "  const: ", self.constant)
+    def start(self):
+        return self.start_index
+    def pos(self, n):
+        #print(n)
+        v = self.constant + n * (n + 1)//2
+        #print(n, v)
+        return v
+
+#
+# locate will print from index s, 
+# m instances of the string k
+# the index and the delta from the last is
+# printed
+#
+def locate(s, k, m):
+    last = 0
+    di = 0
+    step = 0
+    i = 0
+    print("locate:  len(s): ", len(s), "  k", k, "  m", m)
+    revk = ""
+    for i in range(len(k)-1, -1, -1): revk += k[i]
+    for i in range(len(s)):
+        a = s[i:i+len(k)]
+        if a == k or a == revk:
+            step = getStep(i)
+            #
+            # compute delta index - which is the offset of index i from length at step s
+            #
+            di = plen(step)-i
+            print(m, "locate:: key=", a, "  index: ", i, "  stepA: ", i - last, "  getStep: ", step, "  di: ", di)
+            last = i
+            m -= 1
+        if di <= 0 and step > 200: 
+            print(m, "XX locate:: key=", a, "  index: ", i, "  stepA: ", i - last, "  getStep: ", step, "  di: ", di)
+            return
+    print(i, len(s))
+#Part 1:  jcmdfshfthmdftjc
+#
+# find occurances of rs in s
+# looking at the indeces of those occurence
+# will look for 5 second divided differences 
+# equal to 1 in a row.  What is return is an
+# index and the first divided difference
+#
+def repeat(s, rs):
+    st = 0
+    ln = len(rs)
+    sr = st + ln
+    l0 = 0
+    l1 = 0
+    l2 = 0
+    sddcount = 0
+    last = 0
+    inarow = 5
+    for i in range(len(s)-len(rs)):
+        a = s[i:i+ln]
+        if a == rs:
+            l2 = l1
+            l1 = l0
+            l0 = i
+            sdd = l2 - 2 * l1 + l0
+            #print(rs, i, i - last)
+            if sdd == 1: sddcount += 1
+            else: sddcount = 0
+            if sddcount == inarow:
+                subt = i-last
+                for _ in range(inarow):
+                    l0 -= subt
+                    subt -= 1
+                return True, l0, subt
+            last = i
+    return False, 0, 0
